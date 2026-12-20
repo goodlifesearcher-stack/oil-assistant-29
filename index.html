@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102438">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Oil Assistant 29</title>
 <style>
 *{box-sizing:border-box}
@@ -12,8 +14,8 @@ header{background:#102438;color:white;padding:20px 16px}
 header h1{margin:0;font-size:23px}header p{margin:6px 0 0;color:#b9cbd8;font-size:13px}
 main{max-width:850px;margin:auto;padding:14px}
 nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
-button,.tab{border:0;border-radius:9px;padding:12px 14px;font-size:14px;font-weight:bold;cursor:pointer}
-.tab{background:#dce5eb;color:#183348}.tab.active{background:#1769aa;color:white}
+button,.tab{border:0;border-radius:9px;padding:12px 14px;font-size:14px;font-weight:bold;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tab{background:#dce5eb;color:#183348;display:block;user-select:none;-webkit-user-select:none}.tab.active{background:#1769aa;color:white}
 .panel{display:none;background:white;padding:16px;border-radius:13px;margin-bottom:14px;box-shadow:0 2px 8px #142b3b12}
 .panel.active{display:block}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:18px 0 9px}
 label{display:block;font-size:13px;font-weight:bold;margin:11px 0 5px}
@@ -37,18 +39,33 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 5px;b
 footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 @media(max-width:520px){.grid,.result-grid{grid-template-columns:1fr 1fr}nav .tab{flex:1 1 30%;padding:11px 8px;font-size:12px}}
 </style>
+<script>
+/* Навигация объявлена в head и вызывается напрямую из onclick кнопок.
+   Такой способ надёжнее для касаний в Android WebView, чем делегирование событий. */
+window.showTab = function(tabId) {
+  var panels = document.querySelectorAll('main .panel');
+  var tabs = document.querySelectorAll('nav .tab[data-tab]');
+  for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+  for (var j = 0; j < tabs.length; j++) {
+    tabs[j].classList.toggle('active', tabs[j].getAttribute('data-tab') === tabId);
+  }
+  var panel = document.getElementById(tabId);
+  if (panel) panel.classList.add('active');
+  return false;
+};
+</script>
 </head>
 <body>
 <header><h1>Oil Assistant 29</h1><p>Журнал производства и движения топлива</p></header>
 <main>
 <nav>
-<button class="tab active" data-tab="operation">Операции</button>
-<button class="tab" data-tab="tanks">Резервуары</button>
-<button class="tab" data-tab="history">История</button>
-<button class="tab" data-tab="dte">ДТЕ</button>
-<button class="tab" data-tab="rt">РТ</button>
-<button class="tab" data-tab="finished">Готовая продукция</button>
-<button class="tab" data-tab="calc">Калькулятор</button>
+<button type="button" class="tab active" data-tab="operation" onclick="return showTab('operation')">Операции</button>
+<button type="button" class="tab" data-tab="tanks" onclick="return showTab('tanks')">Резервуары</button>
+<button type="button" class="tab" data-tab="history" onclick="return showTab('history')">История</button>
+<button type="button" class="tab" data-tab="dte" onclick="return showTab('dte')">ДТЕ</button>
+<button type="button" class="tab" data-tab="rt" onclick="return showTab('rt')">РТ</button>
+<button type="button" class="tab" data-tab="finished" onclick="return showTab('finished')">Готовая продукция</button>
+<button type="button" class="tab" data-tab="calc" onclick="return showTab('calc')">Калькулятор</button>
 </nav>
 
 <section id="operation" class="panel active">
@@ -180,7 +197,7 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <footer>Oil Assistant 29 · Локальный учёт на устройстве</footer>
 
 <script>
-const KEY="oil_assistant_29_data_v1";
+const KEY="oil_assistant_29_data_v2"; // новая чистая база для обновлённого APK
 const DTE=["3","4","5","6","7","8","9","10","11","12","13","14"];
 const RT=["1","2","45А"];
 const FIN=["29","30","31","32","33"];
@@ -249,21 +266,4 @@ function saveOperation(){
   for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);addHistory({date,mode:"Отгрузка",product:"Готовая продукция",from:p.tank,to:client,qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch,client,transport,vehicle})}
   let total=parts.reduce((s,p)=>s+massKg(p.qty,p.unit,p.density),0);saveDB();render();msg(`Отгрузка сохранена: ${fmt(total/1000,3)} т.`);return
  }
- saveDB();render();msg("Операция сохранена. Учётные остатки обновлены.")
-}
-function setInitial(){
- let n=value("initTank"),q=num("initQty"),u=value("initUnit"),d=num("initDensity"),t=num("initTemp");
- if(!(q>=0)||!validDensity(d)){alert("Проверь количество и плотность.");return}
- let kg=massKg(q,u,d);db.tanks[n]={...getTank(n),kg,density:d,temp:Number.isFinite(t)?t:null};
- addHistory({date:nowLocal(),mode:"Начальный остаток",product:"Учёт",from:"—",to:n,qty:q,unit:u,kg,density:d,temp:t,comment:"Установка учётного остатка"});
- saveDB();render();alert("Учётный остаток резервуара "+n+" установлен.")
-}
-function setActual(){
- let n=value("actualTank"),q=num("actualQty");if(!(q>=0)){alert("Введи фактический объём в литрах.");return}
- getTank(n).actualL=q;getTank(n).actualDate=nowLocal();saveDB();render();alert("Фактический замер сохранён отдельно. Учётный остаток не изменён.")
-}
-function totalKg(list){return list.reduce((s,n)=>s+getTank(n).kg,0)}
-function totalL(list){return list.reduce((s,n)=>{let t=getTank(n);return s+litres(t.kg,t.density)},0)}
-function summaryCard(title,list){
- let kg=totalKg(list),l=totalL(list);
- let html=`<div class="summary"><b>${title} — общий остаток</b><div class="big">${fmt(l,0)} л</div><div class="sub">${fmt(kg/1000,3)} т</div></div>`;
+ saveDB();render();
