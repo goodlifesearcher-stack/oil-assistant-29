@@ -23,7 +23,7 @@ h3{font-size:15px;margin:18px 0 9px}
 label{display:block;font-size:13px;font-weight:bold;margin:11px 0 5px}
 input,select{width:100%;padding:12px;border:1px solid #cbd6de;border-radius:8px;font-size:16px;background:white;color:#172b3a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.grid3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
 button.primary{background:#1769aa;color:white;width:100%;margin-top:16px}
 button.secondary{background:#e3edf4;color:#17476a}
 button.danger{background:#ffe4e2;color:#9b2922}
@@ -39,24 +39,14 @@ th{color:#637786}
 .tablewrap{overflow-x:auto}
 .hidden{display:none!important}
 .status{padding:10px;border-radius:8px;background:#e6f3e9;color:#206332;margin-top:12px;font-size:13px}
-.status.warn{background:#fff0e8;color:#8b391b}
 .shiprow{border:1px solid #dce5eb;border-radius:10px;padding:12px;margin:10px 0}
 .shiprow h3{margin:0 0 8px}
 .total{background:#edf5fb;padding:12px;border-radius:9px;margin-top:12px;font-weight:bold}
-.summary-box{background:#edf5fb;border:1px solid #cde0ee;border-radius:11px;padding:14px;margin:10px 0 14px}
-.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-.summary-item{background:white;border-radius:9px;padding:10px;border:1px solid #dce8f0}
-.summary-item .lbl{font-size:11px;color:#637786;text-transform:uppercase}
-.summary-item .val{font-size:17px;font-weight:bold;color:#102438;margin-top:3px}
-.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.row-actions>button{flex:1;min-width:170px}
-.pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:bold;background:#e3edf4;color:#17476a}
-.pill.bad{background:#ffe4e2;color:#9b2922}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:bold;background:#e3edf4;color:#17476a;margin-left:6px}
 .pill.ok{background:#e6f3e9;color:#206332}
+.pill.bad{background:#ffe4e2;color:#9b2922}
 footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
-@media(max-width:600px){
-  .grid,.grid3,.summary-grid{grid-template-columns:1fr}
-}
+@media(max-width:600px){.grid,.grid3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -66,12 +56,12 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 </header>
 <main>
 <nav>
-<button class="tab active" data-tab="operation">Операции</button>
-<button class="tab" data-tab="tanks">Резервуары</button>
-<button class="tab" data-tab="history">История</button>
-<button class="tab" data-tab="raw">Сырьё</button>
-<button class="tab" data-tab="finished">Готовая продукция</button>
-<button class="tab" data-tab="recipe">Расчёт рецепта</button>
+<button type="button" class="tab active" data-tab="operation">Операции</button>
+<button type="button" class="tab" data-tab="tanks">Резервуары</button>
+<button type="button" class="tab" data-tab="history">История</button>
+<button type="button" class="tab" data-tab="raw">Сырьё</button>
+<button type="button" class="tab" data-tab="finished">Готовая продукция</button>
+<button type="button" class="tab" data-tab="recipe">Расчёт рецепта</button>
 </nav>
 
 <section id="operation" class="panel active">
@@ -126,7 +116,7 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <h3>Из каких резервуаров отгружаем</h3>
 <div id="shipRows"></div>
 <button type="button" class="secondary" onclick="addShipRow()">+ Добавить резервуар</button>
-<div class="total" id="shipTotal">Итого: 0 л · 0,000 т</div>
+<div class="total" id="shipTotal">Итого: 0,000 т · 0 л</div>
 <p class="note">Одна отгрузка может включать топливо из нескольких резервуаров. Для каждой части указываются собственные количество, плотность и температура. Списание будет выполнено из каждого выбранного резервуара.</p>
 </div>
 
@@ -134,7 +124,7 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <input id="opDate" type="datetime-local">
 <label>Комментарий (необязательно)</label>
 <input id="comment" placeholder="Например: партия ДТЗ">
-<button class="primary" onclick="saveOperation()">Сохранить операцию</button>
+<button type="button" class="primary" onclick="saveOperation()">Сохранить операцию</button>
 <div id="opMessage"></div>
 </section>
 
@@ -150,15 +140,15 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <div><label>Температура, °C</label><input id="initTemp" type="number" step="0.1" placeholder="Например 15"></div>
 </div>
 <p class="note">Установка начального остатка заменяет прежний остаток выбранного резервуара.</p>
-<button class="primary" onclick="setInitial()">Установить остаток</button>
+<button type="button" class="primary" onclick="setInitial()">Установить остаток</button>
 <h3>Текущие остатки</h3><div id="tankList"></div>
 </section>
 
 <section id="history" class="panel">
 <h2>История операций</h2>
-<button class="secondary" onclick="exportCSV()">Скачать журнал CSV для Excel</button>
+<button type="button" class="secondary" onclick="exportCSV()">Скачать журнал CSV для Excel</button>
 <div id="historyList"></div>
-<button class="danger" onclick="clearHistory()">Удалить всю историю</button>
+<button type="button" class="danger" onclick="clearHistory()">Удалить всю историю</button>
 <p class="note">Удаление истории не меняет остатки резервуаров. Экспортируй журнал перед очисткой.</p>
 </section>
 
@@ -170,36 +160,159 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 
 <section id="finished" class="panel">
 <h2 id="finishedTitle">Готовая продукция · 0 л · 0,000 т</h2>
-<div class="summary-box" id="finishedSummary"></div>
 <p class="note">Контроль остатков резервуаров №29–33. Резервуар №29 учитывается один раз, даже если используется и для циркуляции, и для хранения.</p>
 <div id="finishedList"></div>
 </section>
 
 <section id="recipe" class="panel">
 <h2>Расчёт рецепта</h2>
-<p class="note">Основная единица замеса — литры. Пропорции можно менять под текущую партию; при сохранении замес фиксируется в истории.</p>
-
+<p class="note">Основная единица замеса — литры. Пропорции можно менять; при сохранении каждый замес записывается в историю.</p>
 <div class="grid">
-  <div><label>Объём замеса, л</label><input id="recVolume" type="number" step="any" value="10000" min="0"></div>
-  <div><label>Дата и время замеса</label><input id="recDate" type="datetime-local"></div>
+<div><label>Объём замеса, л</label><input id="recVolume" type="number" step="any" value="10000" min="0"></div>
+<div><label>Дата и время замеса</label><input id="recDate" type="datetime-local"></div>
 </div>
-
-<h3>Соотношение компонентов (%) <span id="recSumBadge" class="pill ok">Сумма: 100,00%</span></h3>
+<h3>Доли компонентов (%) <span id="recSumBadge" class="pill ok">Сумма: 100,00%</span></h3>
 <div class="grid3">
-  <div><label>ДТЕ, %</label><input id="pctDte" type="number" step="0.01" value="69.85"></div>
-  <div><label>Керосин, %</label><input id="pctKero" type="number" step="0.01" value="30.00"></div>
-  <div><label>Присадка, %</label><input id="pctAdd" type="number" step="0.01" value="0.15"></div>
+<div><label>ДТЕ, %</label><input id="pctDte" type="number" step="0.01" value="69.85"></div>
+<div><label>Керосин, %</label><input id="pctKero" type="number" step="0.01" value="30.00"></div>
+<div><label>Присадка, %</label><input id="pctAdd" type="number" step="0.01" value="0.15"></div>
 </div>
-
 <h3>Плотность компонентов, кг/л</h3>
 <div class="grid3">
-  <div><label>ДТЕ, кг/л</label><input id="densDte" type="number" step="0.001" value="0.835"></div>
-  <div><label>Керосин, кг/л</label><input id="densKero" type="number" step="0.001" value="0.790"></div>
-  <div><label>Присадка, кг/л</label><input id="densAdd" type="number" step="0.001" value="0.900"></div>
+<div><label>ДТЕ, кг/л</label><input id="densDte" type="number" step="0.001" value="0.835"></div>
+<div><label>Керосин, кг/л</label><input id="densKero" type="number" step="0.001" value="0.790"></div>
+<div><label>Присадка, кг/л</label><input id="densAdd" type="number" step="0.001" value="0.900"></div>
 </div>
+<label>Номер партии / резервуар / комментарий</label>
+<input id="recComment" placeholder="Например: замес в №29">
+<div class="grid" style="margin-top:10px">
+<button type="button" class="secondary" onclick="resetRecipeDefaults()">Сбросить 69.85 / 30 / 0.15</button>
+<button type="button" class="secondary" onclick="normalizeRecipePct()">Нормализовать к 100%</button>
+</div>
+<div class="total" id="recipeTotal">Итого: 10 000 л · 8,215 т</div>
+<div id="recipeTable"></div>
+<button type="button" class="primary" onclick="saveRecipeBatch()">Записать замес в историю</button>
+<div id="recMessage"></div>
+<h3>История замесов</h3>
+<div id="recipeHistoryList"></div>
+<button type="button" class="danger" onclick="clearRecipeHistory()">Удалить историю замесов</button>
+</section>
+</main>
+<footer>Oil Assistant 29 · Локальный учёт на устройстве</footer>
 
-<label>Партия / резервуар / комментарий</label>
-<input id="recComment" placeholder="Например: замес в №29, партия 12">
-
-<div class="row-actions">
-  <button
+<script>
+const KEY="oil_assistant_29_data_v1";
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'{"tanks":{},"history":[],"recipes":[]}')}catch(e){db={tanks:{},history:[],recipes:[]}}
+if(!db.tanks)db.tanks={}; if(!Array.isArray(db.history))db.history=[]; if(!Array.isArray(db.recipes))db.recipes=[];
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
+function tankName(n){return String(n)==="29"?"№29 — Циркуляционный / хранение":"№"+n}
+function getTank(n){const k=String(n);if(!db.tanks[k])db.tanks[k]={kg:0,density:0.835,temp:15};return db.tanks[k]}
+const allTanks=[...Array(48)].map((_,i)=>String(i+1)).concat(["45А"]);
+function fillSelect(id,items=allTanks){
+ const el=document.getElementById(id);el.innerHTML="";
+ items.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=tankName(n);el.appendChild(o)});
+}
+["dtTank","rtTank","initTank"].forEach(id=>fillSelect(id));
+fillSelect("destTank",allTanks.filter(n=>n!=="29"));
+function changeMode(){
+ const m=value("mode");
+ document.getElementById("loadForm").classList.toggle("hidden",m!=="load");
+ document.getElementById("transferForm").classList.toggle("hidden",m!=="transfer");
+ document.getElementById("shipForm").classList.toggle("hidden",m!=="ship");
+}
+function nowLocal(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+document.getElementById("opDate").value=nowLocal();
+document.getElementById("recDate").value=nowLocal();
+function number(id){return Number(document.getElementById(id).value)}
+function value(id){return document.getElementById(id).value}
+function massKg(qty,unit,density){if(unit==="t")return qty*1000;if(unit==="l")return qty*density;return qty}
+function volumeL(kg,density){return density>0?kg/density:0}
+function validDensity(d){return Number.isFinite(d)&&d>0&&d<2}
+function msg(text,bad=false){const el=document.getElementById("opMessage");el.className="status";el.style.background=bad?"#fff0e8":"#e6f3e9";el.style.color=bad?"#8b391b":"#206332";el.textContent=text}
+function recMsg(text,bad=false){const el=document.getElementById("recMessage");el.className="status";el.style.background=bad?"#fff0e8":"#e6f3e9";el.style.color=bad?"#8b391b":"#206332";el.textContent=text}
+function addHistory(item){db.history.unshift(item)}
+function changeBalance(n,kg,density,temp){const t=getTank(n);t.kg+=kg;if(t.kg<0&&t.kg>-0.01)t.kg=0;if(density>0)t.density=density;if(Number.isFinite(temp))t.temp=temp}
+let shipRowCount=0;
+function addShipRow(){
+ const id=++shipRowCount,wrap=document.createElement("div");wrap.className="shiprow";wrap.dataset.row=id;
+ wrap.innerHTML=`<h3>Источник №${id}</h3>
+ <label>Резервуар</label><select class="sTank">${[29,30,31,32,33].map(n=>`<option value="${n}">${tankName(n)}</option>`).join("")}</select>
+ <div class="grid">
+ <div><label>Количество</label><input class="sQty" type="number" step="any" placeholder="Например 20000"></div>
+ <div><label>Единица</label><select class="sUnit"><option value="kg">Кг</option><option value="t">Тонны</option><option value="l">Литры</option></select></div>
+ <div><label>Плотность, кг/л</label><input class="sDensity" type="number" step="0.001" placeholder="0.835"></div>
+ <div><label>Температура, °C</label><input class="sTemp" type="number" step="0.1" placeholder="15"></div>
+ </div><button type="button" class="danger" onclick="this.parentElement.remove();updateShipTotal()">Убрать этот резервуар</button>`;
+ document.getElementById("shipRows").appendChild(wrap);
+ wrap.querySelectorAll("input,select").forEach(x=>x.addEventListener("input",updateShipTotal));
+ updateShipTotal();
+}
+function getShipParts(){
+ return [...document.querySelectorAll(".shiprow")].map(row=>({
+ tank:row.querySelector(".sTank").value,qty:Number(row.querySelector(".sQty").value),
+ raw:row.querySelector(".sQty").value,unit:row.querySelector(".sUnit").value,
+ density:Number(row.querySelector(".sDensity").value),temp:Number(row.querySelector(".sTemp").value)
+ })).filter(p=>p.raw.trim()!=="");
+}
+function updateShipTotal(){
+ let kg=0,litres=0;
+ for(const p of getShipParts()){if(p.qty>0&&validDensity(p.density)){const m=massKg(p.qty,p.unit,p.density);kg+=m;litres+=volumeL(m,p.density)}}
+ document.getElementById("shipTotal").textContent=`Итого: ${fmt(kg/1000,3)} т · ${fmt(litres,0)} л`;
+}
+addShipRow();
+function saveOperation(){
+ const date=value("opDate");if(!date){msg("Укажи дату и время.",true);return}
+ const mode=value("mode"),comment=value("comment"),batch=Date.now();
+ if(mode==="load"){
+  const parts=[
+   {name:"ДТ",tank:value("dtTank"),qty:number("dtQty"),raw:value("dtQty"),unit:value("dtUnit"),density:number("dtDensity"),temp:number("dtTemp")},
+   {name:"РТ",tank:value("rtTank"),qty:number("rtQty"),raw:value("rtQty"),unit:value("rtUnit"),density:number("rtDensity"),temp:number("rtTemp")}
+  ].filter(p=>p.raw.trim()!=="");
+  if(!parts.length){msg("Введи количество ДТ или РТ.",true);return}
+  for(const p of parts)if(!(p.qty>0)||!validDensity(p.density)||p.tank==="29"){msg("Проверь количество, плотность и исходный резервуар.",true);return}
+  for(const p of parts){const kg=massKg(p.qty,p.unit,p.density);if(getTank(p.tank).kg+0.0001<kg){msg("Недостаточный остаток в резервуаре "+p.tank+".",true);return}}
+  for(const p of parts){const kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);changeBalance("29",kg,p.density,p.temp);addHistory({date,mode:"Загрузка №29",product:p.name,from:p.tank,to:"29",qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch})}
+ }else if(mode==="transfer"){
+  const dest=value("destTank"),qty=number("trQty"),unit=value("trUnit"),density=number("trDensity"),temp=number("trTemp");
+  if(dest==="29"||!(qty>0)||!validDensity(density)){msg("Проверь резервуар назначения, количество и плотность.",true);return}
+  const kg=massKg(qty,unit,density);if(getTank("29").kg+0.0001<kg){msg("В резервуаре №29 недостаточно топлива.",true);return}
+  changeBalance("29",-kg,density,temp);changeBalance(dest,kg,density,temp);
+  addHistory({date,mode:"Перекачка из №29",product:"Топливо",from:"29",to:dest,qty,unit,kg,density,temp,comment,batch});
+ }else{
+  const transport=value("shipTransport"),vehicle=value("shipNumber").trim(),client=value("shipClient").trim(),parts=getShipParts();
+  if(!vehicle||!client){msg("Укажи номер транспорта и название клиента.",true);return}
+  if(!parts.length){msg("Добавь хотя бы один резервуар и количество.",true);return}
+  for(const p of parts)if(!(p.qty>0)||!validDensity(p.density)){msg("Проверь количество и плотность во всех строках отгрузки.",true);return}
+  const totals={};
+  for(const p of parts){const kg=massKg(p.qty,p.unit,p.density);totals[p.tank]=(totals[p.tank]||0)+kg}
+  for(const [tank,kg] of Object.entries(totals))if(getTank(tank).kg+0.0001<kg){msg("Недостаточный остаток в резервуаре №"+tank+". Отгрузка не сохранена.",true);return}
+  for(const p of parts){
+   const kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);
+   addHistory({date,mode:"Отгрузка",product:"Готовая продукция",from:p.tank,to:client,qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch,client,transport,vehicle});
+  }
+  const totalKg=parts.reduce((s,p)=>s+massKg(p.qty,p.unit,p.density),0);
+  saveDB();render();msg(`Отгрузка сохранена: ${fmt(totalKg/1000,3)} т. Списано из ${parts.length} резервуар(ов).`);
+  document.getElementById("comment").value="";return;
+ }
+ saveDB();render();msg("Операция сохранена. Остатки обновлены.");document.getElementById("comment").value="";
+}
+function setInitial(){
+ const n=value("initTank"),qty=number("initQty"),unit=value("initUnit"),density=number("initDensity"),temp=number("initTemp");
+ if(!(qty>=0)||!validDensity(density)){alert("Проверь количество и плотность.");return}
+ const kg=massKg(qty,unit,density);db.tanks[n]={kg,density,temp:Number.isFinite(temp)?temp:0};
+ db.history.unshift({date:nowLocal(),mode:"Начальный остаток",product:"Учёт",from:"—",to:n,qty,unit,kg,density,temp,comment:"Установка остатка"});
+ saveDB();render();alert("Остаток резервуара "+n+" установлен.");
+}
+function fmt(x,d=2){return Number(x||0).toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function tankCard(n){
+ const t=getTank(n);return `<div class="card"><strong>${tankName(n)}</strong><div class="amount">${fmt(t.kg/1000,3)} т</div><div class="muted">${fmt(volumeL(t.kg,t.density),0)} л · плотность ${fmt(t.density,3)} кг/л · ${fmt(t.temp,1)} °C</div></div>`;
+}
+function renderTanks(){document.getElementById("tankList").innerHTML=allTanks.map(tankCard).join("")}
+function renderGroups(){
+ document.getElementById("rawList").innerHTML=[...Array(14)].map((_,i)=>String(i+1)).concat(["45А"]).map(tankCard).join("");
+ const finishedIds=["29","30","31","32","33"];
+ let totalKg=0,totalL=0;
+ for(const id of finishedIds){const t=getTank(id);totalKg+=t.kg;totalL+=volumeL(t.kg,t.density)}
+ document.getElementById("finishedTitle").textContent=`Готовая продукция · ${fmt(totalL,0)} л · ${fmt(totalKg/1000,3)} т (${fmt(totalKg,0)} кг)`;
+ document.getElementById("finishedList").innerHTML=finishedIds.map(tankCard)
