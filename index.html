@@ -69,15 +69,15 @@ window.showTab = function(tabId) {
 </nav>
 
 <section id="operation" class="panel active">
-<h2>Новая операция</h2>
+<h2>Операции с топливом</h2>
 <label>Тип операции</label>
 <select id="mode" onchange="changeMode()">
-<option value="load">Загрузка сырья в циркуляционный №29</option>
+<option value="load">Производство ДТЗ в резервуаре №29</option>
 <option value="transfer">Перекачка из №29</option>
 <option value="ship">Отгрузка клиенту из №29–33</option>
 </select>
 <div id="loadForm">
-<h3>Дизельное топливо (ДТЕ)</h3>
+<h3>Дизельное топливо (ДТЕ)</h3><p class="note">Укажи источник и количество ДТЕ и РТ, затем введи присадку в килограммах. После нажатия «ПОГНАЛИ» компоненты будут списаны, а готовая смесь учтена в №29.</p>
 <div class="grid">
 <div><label>Откуда резервуар</label><select id="dtTank"><option value="3">№3</option><option value="4">№4</option><option value="5">№5</option><option value="6">№6</option><option value="7">№7</option><option value="8">№8</option><option value="9">№9</option><option value="10">№10</option><option value="11">№11</option><option value="12">№12</option><option value="13">№13</option><option value="14">№14</option></select></div>
 <div><label>Количество</label><input id="dtQty" type="number" step="any" placeholder="Например 32000"></div>
@@ -119,7 +119,7 @@ window.showTab = function(tabId) {
 </div>
 <label>Дата и время операции</label><input id="opDate" type="datetime-local">
 <label>Комментарий (необязательно)</label><input id="comment" placeholder="Например: партия ДТЗ">
-<button class="primary" onclick="saveOperation()">Сохранить операцию</button><div id="opMessage"></div>
+<button class="primary" id="saveOperationBtn" onclick="saveOperation()">ПОГНАЛИ</button><div id="opMessage"></div>
 </section>
 
 <section id="tanks" class="panel">
@@ -197,7 +197,7 @@ window.showTab = function(tabId) {
 <footer>Oil Assistant 29 · Локальный учёт на устройстве</footer>
 
 <script>
-const KEY="oil_assistant_29_data_v3"; // новая чистая база для обновлённого APK
+const KEY="oil_assistant_29_data_v4"; // новая чистая база для обновлённого APK
 const DTE=["3","4","5","6","7","8","9","10","11","12","13","14"];
 const RT=["1","2","45А"];
 const FIN=["29","30","31","32","33"];
@@ -242,7 +242,8 @@ function saveOperation(){
    {product:"ДТЕ",tank:value("dtTank"),qty:num("dtQty"),raw:value("dtQty"),unit:value("dtUnit"),density:num("dtDensity"),temp:num("dtTemp")},
    {product:"РТ",tank:value("rtTank"),qty:num("rtQty"),raw:value("rtQty"),unit:value("rtUnit"),density:num("rtDensity"),temp:num("rtTemp")}
   ].filter(p=>p.raw.trim()!=="");
-  if(!parts.length){msg("Введи количество ДТЕ или РТ.",true);return}
+  if(parts.length!==2){msg("Для производства укажи и ДТЕ, и РТ.",true);return}
   for(let p of parts)if(!(p.qty>0)||!validDensity(p.density)){msg("Проверь количество и плотность компонентов.",true);return}
-  for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);if(getTank(p.tank).kg+0.0001<kg){msg("Недостаточный остаток в резервуаре "+p.tank+".",true);return}}
-  for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);changeBalance("29",kg,0.830,NaN);addHistory({date,mode:"Загрузка №29",product:p.
+  let additive=num("addQty");
+  if(!(additive>0)){msg("Укажи количество присадки в килограммах.",true);return}
+  for(let p of parts){let kg=massKg(
