@@ -19,7 +19,7 @@ button,.tab{border:0;border-radius:9px;padding:12px 14px;font-size:14px;font-wei
 .panel{display:none;background:white;padding:16px;border-radius:13px;margin-bottom:14px;box-shadow:0 2px 8px #142b3b12}
 .panel.active{display:block}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:18px 0 9px}
 label{display:block;font-size:13px;font-weight:bold;margin:11px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #cbd6de;border-radius:8px;font-size:16px;background:white;color:#172b3a}
+input,select{width:100%;min-height:46px;padding:12px;border:1px solid #cbd6de;border-radius:8px;font-size:16px;background:white;color:#172b3a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 button.primary{background:#1769aa;color:white;width:100%;margin-top:16px}
 button.secondary{background:#e3edf4;color:#17476a}button.danger{background:#ffe4e2;color:#9b2922}
@@ -79,7 +79,7 @@ window.showTab = function(tabId) {
 <div id="loadForm">
 <h3>Дизельное топливо (ДТЕ)</h3>
 <div class="grid">
-<div><label>Откуда резервуар</label><select id="dtTank"></select></div>
+<div><label>Откуда резервуар</label><select id="dtTank"><option value="3">№3</option><option value="4">№4</option><option value="5">№5</option><option value="6">№6</option><option value="7">№7</option><option value="8">№8</option><option value="9">№9</option><option value="10">№10</option><option value="11">№11</option><option value="12">№12</option><option value="13">№13</option><option value="14">№14</option></select></div>
 <div><label>Количество</label><input id="dtQty" type="number" step="any" placeholder="Например 32000"></div>
 <div><label>Единица</label><select id="dtUnit"><option value="l">Литры</option><option value="kg">Кг</option><option value="t">Тонны</option></select></div>
 <div><label>Плотность, кг/л</label><input id="dtDensity" type="number" step="0.001" value="0.835"></div>
@@ -87,7 +87,7 @@ window.showTab = function(tabId) {
 </div>
 <h3>Реактивное топливо (РТ)</h3>
 <div class="grid">
-<div><label>Откуда резервуар</label><select id="rtTank"></select></div>
+<div><label>Откуда резервуар</label><select id="rtTank"><option value="1">№1</option><option value="2">№2</option><option value="45А">№45А</option></select></div>
 <div><label>Количество</label><input id="rtQty" type="number" step="any" placeholder="Например 5000"></div>
 <div><label>Единица</label><select id="rtUnit"><option value="l">Литры</option><option value="kg">Кг</option><option value="t">Тонны</option></select></div>
 <div><label>Плотность, кг/л</label><input id="rtDensity" type="number" step="0.001" value="0.790"></div>
@@ -95,10 +95,10 @@ window.showTab = function(tabId) {
 </div>
 <h3>Присадка</h3>
 <label>Количество присадки, кг</label><input id="addQty" type="number" step="any" placeholder="Например 69">
-<p class="note">Выбирай только соответствующие сырьевые резервуары. Пустое количество означает, что компонент не загружался. Присадка учитывается в массе №29 в килограммах; отдельного резервуара присадки в этой версии нет.</p>
+<p class="note">ДТЕ берётся только из №3–14, РТ — только из №1, №2 или №45А. Оба компонента поступают в №29. После нагрева и циркуляции присадка вносится через УСДТ; её масса добавляется к учётной массе №29. Затем ДТЗ можно перекачать в №30–33 или отгрузить прямо из №29. Присадка учитывается в кг; отдельного резервуара присадки не задано.</p>
 </div>
 <div id="transferForm" class="hidden">
-<h3>Перекачка из резервуара №29</h3><label>Куда перекачиваем</label><select id="destTank"></select>
+<h3>Перекачка из резервуара №29</h3><label>Куда перекачиваем</label><select id="destTank"><option value="30">№30</option><option value="31">№31</option><option value="32">№32</option><option value="33">№33</option></select>
 <div class="grid">
 <div><label>Количество</label><input id="trQty" type="number" step="any"></div>
 <div><label>Единица</label><select id="trUnit"><option value="l">Литры</option><option value="kg">Кг</option><option value="t">Тонны</option></select></div>
@@ -124,9 +124,9 @@ window.showTab = function(tabId) {
 
 <section id="tanks" class="panel">
 <h2>Резервуары и остатки</h2>
-<p class="note">Учётные остатки рассчитываются по операциям. Фактический замер метрштоком хранится отдельно и не изменяет учётный остаток.</p>
+<p class="note">Учётные остатки рассчитываются по операциям. Фактический замер метрштоком хранится отдельно и не изменяет учётный остаток. Ориентировочная вместимость каждого резервуара — 60 000 л; это справочное значение, не жёсткое ограничение.</p>
 <h3>Установить начальный учётный остаток</h3>
-<label>Номер резервуара</label><select id="initTank"></select>
+<label>Номер резервуара</label><select id="initTank"><option value="1">№1</option><option value="2">№2</option><option value="45А">№45А</option><option value="3">№3</option><option value="4">№4</option><option value="5">№5</option><option value="6">№6</option><option value="7">№7</option><option value="8">№8</option><option value="9">№9</option><option value="10">№10</option><option value="11">№11</option><option value="12">№12</option><option value="13">№13</option><option value="14">№14</option><option value="29">№29</option><option value="30">№30</option><option value="31">№31</option><option value="32">№32</option><option value="33">№33</option></select>
 <div class="grid">
 <div><label>Количество</label><input id="initQty" type="number" step="any"></div>
 <div><label>Единица</label><select id="initUnit"><option value="l">Литры</option><option value="kg">Кг</option><option value="t">Тонны</option></select></div>
@@ -136,7 +136,7 @@ window.showTab = function(tabId) {
 <p class="note">Установка начального остатка заменяет учётный остаток выбранного резервуара. История операции при этом сохраняется.</p>
 <button class="primary" onclick="setInitial()">Установить учётный остаток</button>
 <h3>Фактический замер метрштоком</h3>
-<label>Резервуар</label><select id="actualTank"></select>
+<label>Резервуар</label><select id="actualTank"><option value="1">№1</option><option value="2">№2</option><option value="45А">№45А</option><option value="3">№3</option><option value="4">№4</option><option value="5">№5</option><option value="6">№6</option><option value="7">№7</option><option value="8">№8</option><option value="9">№9</option><option value="10">№10</option><option value="11">№11</option><option value="12">№12</option><option value="13">№13</option><option value="14">№14</option><option value="29">№29</option><option value="30">№30</option><option value="31">№31</option><option value="32">№32</option><option value="33">№33</option></select>
 <label>Фактический объём, л</label><input id="actualQty" type="number" step="any" placeholder="Результат по градуировочной таблице">
 <button class="secondary" onclick="setActual()">Сохранить фактический замер</button>
 <div id="tankList"></div>
@@ -185,8 +185,8 @@ window.showTab = function(tabId) {
 </div>
 <div class="result-grid">
 <div class="result">ДТЕ — масса<b id="outDteKg">—</b><span class="muted" id="outDteL">—</span></div>
-<div class="result">РТ — масса<b id="outRtKg">—</b><span class="muted" id="outRtL">—</span></div>
-<div class="result">Присадка<b id="outAddKg">—</b><span class="muted">Всегда в килограммах</span></div>
+<div class="result"><strong>РТ — сколько добавить</strong><b id="outRtKg">—</b><span class="muted" id="outRtL">—</span></div>
+<div class="result"><strong>Присадка через УСДТ — сколько добавить</strong><b id="outAddKg">—</b><span class="muted">Масса присадки, кг</span></div>
 <div class="result">Готовый ДТЗ<b id="outProdT">—</b><span class="muted">Расчётная масса в тоннах</span></div>
 </div>
 <p class="note">Расчёт ведётся по массовым долям. В режиме ДТЕ введённая масса сырья является базой: общая масса готового продукта = масса ДТЕ / долю ДТЕ. Присадка включена в общую массу готового продукта. Литры компонентов рассчитываются отдельно по их плотности; литры не складываются для определения выхода. Объём готового ДТЗ рассчитывается по плотности готового продукта.</p>
@@ -197,7 +197,7 @@ window.showTab = function(tabId) {
 <footer>Oil Assistant 29 · Локальный учёт на устройстве</footer>
 
 <script>
-const KEY="oil_assistant_29_data_v2"; // новая чистая база для обновлённого APK
+const KEY="oil_assistant_29_data_v3"; // новая чистая база для обновлённого APK
 const DTE=["3","4","5","6","7","8","9","10","11","12","13","14"];
 const RT=["1","2","45А"];
 const FIN=["29","30","31","32","33"];
@@ -207,9 +207,9 @@ try{db=JSON.parse(localStorage.getItem(KEY)||'{"tanks":{},"history":[]}')}catch(
 if(!db.tanks)db.tanks={};if(!Array.isArray(db.history))db.history=[];
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
 function tankName(n){return String(n)==="29"?"№29 — Циркуляционный / хранение":"№"+n}
-function getTank(n){let k=String(n);if(!db.tanks[k])db.tanks[k]={kg:0,density:0.835,temp:null};if(typeof db.tanks[k].kg!=="number")db.tanks[k].kg=0;return db.tanks[k]}
-function fillSelect(id,items){const el=document.getElementById(id);el.innerHTML="";items.forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=tankName(n);el.appendChild(o)})}
-fillSelect("dtTank",DTE);fillSelect("rtTank",RT);fillSelect("destTank",FIN.filter(n=>n!=="29"));fillSelect("initTank",ALL);fillSelect("actualTank",ALL);
+function getTank(n){let k=String(n);if(!db.tanks[k])db.tanks[k]={kg:0,density:(k==="29"||["30","31","32","33"].includes(k))?0.830:0.835,temp:null,capacityL:60000};if(typeof db.tanks[k].kg!=="number")db.tanks[k].kg=0;if(!Number.isFinite(db.tanks[k].capacityL))db.tanks[k].capacityL=60000;return db.tanks[k]}
+function fillSelect(id,items){const el=document.getElementById(id);if(!el||el.options.length)return;items.forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=tankName(n);el.appendChild(o)})}
+
 function changeMode(){let m=value("mode");["load","transfer","ship"].forEach(x=>document.getElementById(x+"Form").classList.toggle("hidden",m!==x))}
 function nowLocal(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 document.getElementById("opDate").value=nowLocal();
@@ -245,25 +245,4 @@ function saveOperation(){
   if(!parts.length){msg("Введи количество ДТЕ или РТ.",true);return}
   for(let p of parts)if(!(p.qty>0)||!validDensity(p.density)){msg("Проверь количество и плотность компонентов.",true);return}
   for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);if(getTank(p.tank).kg+0.0001<kg){msg("Недостаточный остаток в резервуаре "+p.tank+".",true);return}}
-  for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);changeBalance("29",kg,p.density,p.temp);addHistory({date,mode:"Загрузка №29",product:p.product,from:p.tank,to:"29",qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch})}
-  let additive=num("addQty");
-  if(Number.isFinite(additive)&&additive>0){
-   changeBalance("29",additive,getTank("29").density,NaN);
-   addHistory({date,mode:"Добавление присадки",product:"Присадка",from:"—",to:"29",qty:additive,unit:"kg",kg:additive,density:0,temp:NaN,comment,batch});
-  }
- }else if(mode==="transfer"){
-  let dest=value("destTank"),qty=num("trQty"),unit=value("trUnit"),density=num("trDensity"),temp=num("trTemp");
-  if(!(qty>0)||!validDensity(density)){msg("Проверь количество и плотность.",true);return}
-  let kg=massKg(qty,unit,density);if(getTank("29").kg+0.0001<kg){msg("В резервуаре №29 недостаточно топлива.",true);return}
-  changeBalance("29",-kg,density,temp);changeBalance(dest,kg,density,temp);addHistory({date,mode:"Перекачка из №29",product:"ДТЗ",from:"29",to:dest,qty,unit,kg,density,temp,comment,batch});
- }else{
-  let transport=value("shipTransport"),vehicle=value("shipNumber").trim(),client=value("shipClient").trim(),parts=getShipParts();
-  if(!vehicle||!client){msg("Укажи номер транспорта и название клиента.",true);return}
-  if(!parts.length){msg("Добавь резервуар и количество.",true);return}
-  for(let p of parts)if(!(p.qty>0)||!validDensity(p.density)){msg("Проверь количество и плотность во всех строках.",true);return}
-  let totals={};for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);totals[p.tank]=(totals[p.tank]||0)+kg}
-  for(let [tank,kg] of Object.entries(totals))if(getTank(tank).kg+0.0001<kg){msg("Недостаточный остаток в резервуаре №"+tank+". Отгрузка не сохранена.",true);return}
-  for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);addHistory({date,mode:"Отгрузка",product:"Готовая продукция",from:p.tank,to:client,qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch,client,transport,vehicle})}
-  let total=parts.reduce((s,p)=>s+massKg(p.qty,p.unit,p.density),0);saveDB();render();msg(`Отгрузка сохранена: ${fmt(total/1000,3)} т.`);return
- }
- saveDB();render();
+  for(let p of parts){let kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);changeBalance("29",kg,0.830,NaN);addHistory({date,mode:"Загрузка №29",product:p.
