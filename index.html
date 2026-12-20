@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -38,6 +37,9 @@ th{color:#637786}
 .tablewrap{overflow-x:auto}
 .hidden{display:none!important}
 .status{padding:10px;border-radius:8px;background:#e6f3e9;color:#206332;margin-top:12px;font-size:13px}
+.shiprow{border:1px solid #dce5eb;border-radius:10px;padding:12px;margin:10px 0}
+.shiprow h3{margin:0 0 8px}
+.total{background:#edf5fb;padding:12px;border-radius:9px;margin-top:12px;font-weight:bold}
 footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 </style>
 </head>
@@ -51,6 +53,8 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <button class="tab active" data-tab="operation">Операции</button>
 <button class="tab" data-tab="tanks">Резервуары</button>
 <button class="tab" data-tab="history">История</button>
+<button class="tab" data-tab="raw">Сырьё</button>
+<button class="tab" data-tab="finished">Готовая продукция</button>
 </nav>
 
 <section id="operation" class="panel active">
@@ -59,6 +63,7 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <select id="mode" onchange="changeMode()">
 <option value="load">Загрузка в циркуляционный №29</option>
 <option value="transfer">Перекачка из №29</option>
+<option value="ship">Отгрузка клиенту из резервуаров №29–33</option>
 </select>
 
 <div id="loadForm">
@@ -70,7 +75,6 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <div><label>Плотность, кг/л</label><input id="dtDensity" type="number" step="0.001" placeholder="0.835"></div>
 <div><label>Температура, °C</label><input id="dtTemp" type="number" step="0.1" placeholder="Например 15"></div>
 </div>
-
 <h3>Реактивное топливо (РТ)</h3>
 <div class="grid">
 <div><label>Откуда резервуар</label><select id="rtTank"></select></div>
@@ -79,7 +83,7 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <div><label>Плотность, кг/л</label><input id="rtDensity" type="number" step="0.001" placeholder="0.790"></div>
 <div><label>Температура, °C</label><input id="rtTemp" type="number" step="0.1" placeholder="Например 15"></div>
 </div>
-<p class="note">Укажи фактическое количество, плотность и температуру каждого компонента. Если один компонент не добавлялся, оставь его количество пустым.</p>
+<p class="note">Укажи фактическое количество, плотность и температуру каждого компонента. Если компонент не добавлялся, оставь его количество пустым.</p>
 </div>
 
 <div id="transferForm" class="hidden">
@@ -92,7 +96,21 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <div><label>Плотность, кг/л</label><input id="trDensity" type="number" step="0.001" placeholder="0.835"></div>
 <div><label>Температура, °C</label><input id="trTemp" type="number" step="0.1" placeholder="Например 15"></div>
 </div>
-<p class="note">Плотность указывается по замеру отгружаемого топлива.</p>
+<p class="note">Плотность указывается по замеру перекачиваемого топлива.</p>
+</div>
+
+<div id="shipForm" class="hidden">
+<h3>Данные отгрузки</h3>
+<div class="grid">
+<div><label>Вид транспорта</label><select id="shipTransport"><option>Бензовоз</option><option>Железнодорожный вагон</option></select></div>
+<div><label>Номер бензовоза / вагона</label><input id="shipNumber" placeholder="Например 123 ABC 16"></div>
+</div>
+<label>Название клиента</label><input id="shipClient" placeholder="Название организации">
+<h3>Из каких резервуаров отгружаем</h3>
+<div id="shipRows"></div>
+<button type="button" class="secondary" onclick="addShipRow()">+ Добавить резервуар</button>
+<div class="total" id="shipTotal">Итого: 0,000 т · 0 л</div>
+<p class="note">Одна отгрузка может включать топливо из нескольких резервуаров. Для каждой части указываются собственные количество, плотность и температура. Списание будет выполнено из каждого выбранного резервуара.</p>
 </div>
 
 <label>Дата и время операции</label>
@@ -107,18 +125,16 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <h2>Резервуары и остатки</h2>
 <p class="note">Сначала внеси начальные остатки. После этого приложение будет автоматически учитывать поступление и расход.</p>
 <h3>Установить начальный остаток</h3>
-<label>Номер резервуара</label>
-<select id="initTank"></select>
+<label>Номер резервуара</label><select id="initTank"></select>
 <div class="grid">
 <div><label>Количество</label><input id="initQty" type="number" step="any" placeholder="Например 25000"></div>
 <div><label>Единица</label><select id="initUnit"><option value="kg">Кг</option><option value="t">Тонны</option><option value="l">Литры</option></select></div>
 <div><label>Плотность, кг/л</label><input id="initDensity" type="number" step="0.001" placeholder="0.835"></div>
 <div><label>Температура, °C</label><input id="initTemp" type="number" step="0.1" placeholder="Например 15"></div>
 </div>
-<p class="note">Установка начального остатка заменяет прежний остаток выбранного резервуара. Используй её для первоначального заполнения или корректировки учёта.</p>
+<p class="note">Установка начального остатка заменяет прежний остаток выбранного резервуара.</p>
 <button class="primary" onclick="setInitial()">Установить остаток</button>
-<h3>Текущие остатки</h3>
-<div id="tankList"></div>
+<h3>Текущие остатки</h3><div id="tankList"></div>
 </section>
 
 <section id="history" class="panel">
@@ -128,173 +144,156 @@ footer{text-align:center;color:#82919b;font-size:11px;padding:20px}
 <button class="danger" onclick="clearHistory()">Удалить всю историю</button>
 <p class="note">Удаление истории не меняет остатки резервуаров. Экспортируй журнал перед очисткой.</p>
 </section>
+
+<section id="raw" class="panel">
+<h2>Сырьё</h2>
+<p class="note">Контроль остатков сырьевых резервуаров №1–14 и №45А.</p>
+<div id="rawList"></div>
+</section>
+
+<section id="finished" class="panel">
+<h2>Готовая продукция</h2>
+<p class="note">Контроль остатков резервуаров №29–33. Резервуар №29 учитывается один раз, даже если используется и для циркуляции, и для хранения.</p>
+<div id="finishedList"></div>
+</section>
 </main>
 <footer>Oil Assistant 29 · Локальный учёт на устройстве</footer>
 
 <script>
 const KEY="oil_assistant_29_data_v1";
-let db=JSON.parse(localStorage.getItem(KEY)||'{"tanks":{},"history":[]}');
-
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'{"tanks":{},"history":[]}')}catch(e){db={tanks:{},history:[]}}
+if(!db.tanks)db.tanks={}; if(!Array.isArray(db.history))db.history=[];
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
-function tankName(n){return n===29?"№29 — Циркуляционный": "№"+n}
-function getTank(n){
- if(!db.tanks[n])db.tanks[n]={kg:0,density:0.835,temp:15};
- return db.tanks[n];
+function tankName(n){return String(n)==="29"?"№29 — Циркуляционный / хранение":"№"+n}
+function getTank(n){const k=String(n);if(!db.tanks[k])db.tanks[k]={kg:0,density:0.835,temp:15};return db.tanks[k]}
+const allTanks=[...Array(48)].map((_,i)=>String(i+1)).concat(["45А"]);
+function fillSelect(id,items=allTanks){
+ const el=document.getElementById(id);el.innerHTML="";
+ items.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=tankName(n);el.appendChild(o)});
 }
-function fillSelect(id,exclude29=false){
- const el=document.getElementById(id);
- el.innerHTML="";
- for(let i=1;i<=48;i++){
-  if(exclude29&&i===29)continue;
-  const o=document.createElement("option");
-  o.value=i;o.textContent=tankName(i);el.appendChild(o);
- }
-}
-["dtTank","rtTank","destTank","initTank"].forEach(id=>fillSelect(id,id==="destTank"));
-
+["dtTank","rtTank","initTank"].forEach(id=>fillSelect(id));
+fillSelect("destTank",allTanks.filter(n=>n!=="29"));
 function changeMode(){
- const load=document.getElementById("mode").value==="load";
- document.getElementById("loadForm").classList.toggle("hidden",!load);
- document.getElementById("transferForm").classList.toggle("hidden",load);
+ const m=value("mode");
+ document.getElementById("loadForm").classList.toggle("hidden",m!=="load");
+ document.getElementById("transferForm").classList.toggle("hidden",m!=="transfer");
+ document.getElementById("shipForm").classList.toggle("hidden",m!=="ship");
 }
-function nowLocal(){
- const d=new Date();
- return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
-}
+function nowLocal(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 document.getElementById("opDate").value=nowLocal();
-
 function number(id){return Number(document.getElementById(id).value)}
 function value(id){return document.getElementById(id).value}
-function massKg(qty,unit,density){
- if(unit==="t")return qty*1000;
- if(unit==="l")return qty*density;
- return qty;
-}
+function massKg(qty,unit,density){if(unit==="t")return qty*1000;if(unit==="l")return qty*density;return qty}
 function volumeL(kg,density){return density>0?kg/density:0}
 function validDensity(d){return Number.isFinite(d)&&d>0&&d<2}
-function msg(text,bad=false){
- const el=document.getElementById("opMessage");
- el.className=bad?"status":"status";
- el.style.background=bad?"#fff0e8":"#e6f3e9";
- el.style.color=bad?"#8b391b":"#206332";
- el.textContent=text;
-}
+function msg(text,bad=false){const el=document.getElementById("opMessage");el.className="status";el.style.background=bad?"#fff0e8":"#e6f3e9";el.style.color=bad?"#8b391b":"#206332";el.textContent=text}
 function addHistory(item){db.history.unshift(item)}
-function changeBalance(n,kg,density,temp){
- const t=getTank(n);
- t.kg+=kg;
- if(t.kg<0&&t.kg>-0.01)t.kg=0;
- if(density>0)t.density=density;
- if(Number.isFinite(temp))t.temp=temp;
+function changeBalance(n,kg,density,temp){const t=getTank(n);t.kg+=kg;if(t.kg<0&&t.kg>-0.01)t.kg=0;if(density>0)t.density=density;if(Number.isFinite(temp))t.temp=temp}
+let shipRowCount=0;
+function addShipRow(){
+ const id=++shipRowCount,wrap=document.createElement("div");wrap.className="shiprow";wrap.dataset.row=id;
+ wrap.innerHTML=`<h3>Источник №${id}</h3>
+ <label>Резервуар</label><select class="sTank">${[29,30,31,32,33].map(n=>`<option value="${n}">${tankName(n)}</option>`).join("")}</select>
+ <div class="grid">
+ <div><label>Количество</label><input class="sQty" type="number" step="any" placeholder="Например 20000"></div>
+ <div><label>Единица</label><select class="sUnit"><option value="kg">Кг</option><option value="t">Тонны</option><option value="l">Литры</option></select></div>
+ <div><label>Плотность, кг/л</label><input class="sDensity" type="number" step="0.001" placeholder="0.835"></div>
+ <div><label>Температура, °C</label><input class="sTemp" type="number" step="0.1" placeholder="15"></div>
+ </div><button type="button" class="danger" onclick="this.parentElement.remove();updateShipTotal()">Убрать этот резервуар</button>`;
+ document.getElementById("shipRows").appendChild(wrap);
+ wrap.querySelectorAll("input,select").forEach(x=>x.addEventListener("input",updateShipTotal));
+ updateShipTotal();
 }
-
+function getShipParts(){
+ return [...document.querySelectorAll(".shiprow")].map(row=>({
+ tank:row.querySelector(".sTank").value,qty:Number(row.querySelector(".sQty").value),
+ raw:row.querySelector(".sQty").value,unit:row.querySelector(".sUnit").value,
+ density:Number(row.querySelector(".sDensity").value),temp:Number(row.querySelector(".sTemp").value)
+ })).filter(p=>p.raw.trim()!=="");
+}
+function updateShipTotal(){
+ let kg=0,litres=0;
+ for(const p of getShipParts()){if(p.qty>0&&validDensity(p.density)){const m=massKg(p.qty,p.unit,p.density);kg+=m;litres+=volumeL(m,p.density)}}
+ document.getElementById("shipTotal").textContent=`Итого: ${fmt(kg/1000,3)} т · ${fmt(litres,0)} л`;
+}
+addShipRow();
 function saveOperation(){
- const date=value("opDate");
- if(!date){msg("Укажи дату и время.",true);return}
- const mode=value("mode");
- const comment=value("comment");
- const batch=Date.now();
-
+ const date=value("opDate");if(!date){msg("Укажи дату и время.",true);return}
+ const mode=value("mode"),comment=value("comment"),batch=Date.now();
  if(mode==="load"){
   const parts=[
-   {name:"ДТ",tank:number("dtTank"),qty:number("dtQty"),raw:value("dtQty"),unit:value("dtUnit"),density:number("dtDensity"),temp:number("dtTemp")},
-   {name:"РТ",tank:number("rtTank"),qty:number("rtQty"),raw:value("rtQty"),unit:value("rtUnit"),density:number("rtDensity"),temp:number("rtTemp")}
+   {name:"ДТ",tank:value("dtTank"),qty:number("dtQty"),raw:value("dtQty"),unit:value("dtUnit"),density:number("dtDensity"),temp:number("dtTemp")},
+   {name:"РТ",tank:value("rtTank"),qty:number("rtQty"),raw:value("rtQty"),unit:value("rtUnit"),density:number("rtDensity"),temp:number("rtTemp")}
   ].filter(p=>p.raw.trim()!=="");
-
   if(!parts.length){msg("Введи количество ДТ или РТ.",true);return}
-  for(const p of parts){
-   if(!(p.qty>0)||!validDensity(p.density)||p.tank===29){
-    msg("Проверь количество, плотность и номер исходного резервуара.",true);return;
-   }
-  }
-  for(const p of parts){
-   const kg=massKg(p.qty,p.unit,p.density);
-   if(getTank(p.tank).kg+0.0001<kg){
-    msg("Недостаточный остаток в резервуаре "+p.tank+". Сначала внеси начальный остаток.",true);return;
-   }
-  }
-  for(const p of parts){
-   const kg=massKg(p.qty,p.unit,p.density);
-   changeBalance(p.tank,-kg,p.density,p.temp);
-   changeBalance(29,kg,p.density,p.temp);
-   addHistory({date,mode:"Загрузка №29",product:p.name,from:p.tank,to:29,qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch});
-  }
+  for(const p of parts)if(!(p.qty>0)||!validDensity(p.density)||p.tank==="29"){msg("Проверь количество, плотность и исходный резервуар.",true);return}
+  for(const p of parts){const kg=massKg(p.qty,p.unit,p.density);if(getTank(p.tank).kg+0.0001<kg){msg("Недостаточный остаток в резервуаре "+p.tank+".",true);return}}
+  for(const p of parts){const kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);changeBalance("29",kg,p.density,p.temp);addHistory({date,mode:"Загрузка №29",product:p.name,from:p.tank,to:"29",qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch})}
+ }else if(mode==="transfer"){
+  const dest=value("destTank"),qty=number("trQty"),unit=value("trUnit"),density=number("trDensity"),temp=number("trTemp");
+  if(dest==="29"||!(qty>0)||!validDensity(density)){msg("Проверь резервуар назначения, количество и плотность.",true);return}
+  const kg=massKg(qty,unit,density);if(getTank("29").kg+0.0001<kg){msg("В резервуаре №29 недостаточно топлива.",true);return}
+  changeBalance("29",-kg,density,temp);changeBalance(dest,kg,density,temp);
+  addHistory({date,mode:"Перекачка из №29",product:"Топливо",from:"29",to:dest,qty,unit,kg,density,temp,comment,batch});
  }else{
-  const dest=number("destTank"),qty=number("trQty"),unit=value("trUnit");
-  const density=number("trDensity"),temp=number("trTemp");
-  if(dest===29||!(qty>0)||!validDensity(density)){
-   msg("Проверь резервуар назначения, количество и плотность.",true);return;
+  const transport=value("shipTransport"),vehicle=value("shipNumber").trim(),client=value("shipClient").trim(),parts=getShipParts();
+  if(!vehicle||!client){msg("Укажи номер транспорта и название клиента.",true);return}
+  if(!parts.length){msg("Добавь хотя бы один резервуар и количество.",true);return}
+  for(const p of parts)if(!(p.qty>0)||!validDensity(p.density)){msg("Проверь количество и плотность во всех строках отгрузки.",true);return}
+  const totals={};
+  for(const p of parts){const kg=massKg(p.qty,p.unit,p.density);totals[p.tank]=(totals[p.tank]||0)+kg}
+  for(const [tank,kg] of Object.entries(totals))if(getTank(tank).kg+0.0001<kg){msg("Недостаточный остаток в резервуаре №"+tank+". Отгрузка не сохранена.",true);return}
+  for(const p of parts){
+   const kg=massKg(p.qty,p.unit,p.density);changeBalance(p.tank,-kg,p.density,p.temp);
+   addHistory({date,mode:"Отгрузка",product:"Готовая продукция",from:p.tank,to:client,qty:p.qty,unit:p.unit,kg,density:p.density,temp:p.temp,comment,batch,client,transport,vehicle});
   }
-  const kg=massKg(qty,unit,density);
-  if(getTank(29).kg+0.0001<kg){
-   msg("В резервуаре №29 недостаточно топлива.",true);return;
-  }
-  changeBalance(29,-kg,density,temp);
-  changeBalance(dest,kg,density,temp);
-  addHistory({date,mode:"Перекачка из №29",product:"Топливо",from:29,to:dest,qty,unit,kg,density,temp,comment,batch});
+  const totalKg=parts.reduce((s,p)=>s+massKg(p.qty,p.unit,p.density),0);
+  saveDB();render();msg(`Отгрузка сохранена: ${fmt(totalKg/1000,3)} т. Списано из ${parts.length} резервуар(ов).`);
+  document.getElementById("comment").value="";return;
  }
- saveDB();render();
- msg("Операция сохранена. Остатки обновлены.");
- document.getElementById("comment").value="";
+ saveDB();render();msg("Операция сохранена. Остатки обновлены.");document.getElementById("comment").value="";
 }
 function setInitial(){
- const n=number("initTank"),qty=number("initQty"),unit=value("initUnit");
- const density=number("initDensity"),temp=number("initTemp");
- if(!(qty>=0)||!validDensity(density)){
-  alert("Проверь количество и плотность.");return;
- }
- const kg=massKg(qty,unit,density);
- db.tanks[n]={kg,density,temp:Number.isFinite(temp)?temp:0};
+ const n=value("initTank"),qty=number("initQty"),unit=value("initUnit"),density=number("initDensity"),temp=number("initTemp");
+ if(!(qty>=0)||!validDensity(density)){alert("Проверь количество и плотность.");return}
+ const kg=massKg(qty,unit,density);db.tanks[n]={kg,density,temp:Number.isFinite(temp)?temp:0};
  db.history.unshift({date:nowLocal(),mode:"Начальный остаток",product:"Учёт",from:"—",to:n,qty,unit,kg,density,temp,comment:"Установка остатка"});
- saveDB();render();
- alert("Остаток резервуара "+n+" установлен.");
+ saveDB();render();alert("Остаток резервуара "+n+" установлен.");
 }
 function fmt(x,d=2){return Number(x||0).toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d})}
-function renderTanks(){
- let html="";
- for(let i=1;i<=48;i++){
-  const t=getTank(i);
-  html+=`<div class="card"><strong>${tankName(i)}</strong>
-  <div class="amount">${fmt(t.kg/1000,3)} т</div>
-  <div class="muted">${fmt(volumeL(t.kg,t.density),0)} л · плотность ${fmt(t.density,3)} кг/л · ${fmt(t.temp,1)} °C</div></div>`;
- }
- document.getElementById("tankList").innerHTML=html;
+function tankCard(n){
+ const t=getTank(n);return `<div class="card"><strong>${tankName(n)}</strong><div class="amount">${fmt(t.kg/1000,3)} т</div><div class="muted">${fmt(volumeL(t.kg,t.density),0)} л · плотность ${fmt(t.density,3)} кг/л · ${fmt(t.temp,1)} °C</div></div>`;
+}
+function renderTanks(){document.getElementById("tankList").innerHTML=allTanks.map(tankCard).join("")}
+function renderGroups(){
+ document.getElementById("rawList").innerHTML=[...Array(14)].map((_,i)=>String(i+1)).concat(["45А"]).map(tankCard).join("");
+ document.getElementById("finishedList").innerHTML=["29","30","31","32","33"].map(tankCard).join("");
 }
 function renderHistory(){
- const el=document.getElementById("historyList");
- if(!db.history.length){el.innerHTML='<p class="note">Операций пока нет.</p>';return}
- let html='<div class="tablewrap"><table><tr><th>Дата</th><th>Операция</th><th>Маршрут</th><th>Количество</th><th>Плотность</th></tr>';
+ const el=document.getElementById("historyList");if(!db.history.length){el.innerHTML='<p class="note">Операций пока нет.</p>';return}
+ let html='<div class="tablewrap"><table><tr><th>Дата</th><th>Операция</th><th>Маршрут / клиент</th><th>Транспорт</th><th>Количество</th><th>Плотность</th></tr>';
  for(const h of db.history){
-  const date=(h.date||"").replace("T"," ");
-  html+=`<tr><td>${date}</td><td>${h.mode} ${h.product||""}</td><td>${h.from} → ${h.to}</td><td>${fmt(h.qty,2)} ${h.unit==="t"?"т":h.unit==="l"?"л":"кг"}</td><td>${fmt(h.density,3)}</td></tr>`;
+  const date=(h.date||"").replace("T"," "),route=h.mode==="Отгрузка"?`№${h.from} → ${h.client||h.to}`:`${h.from} → ${h.to}`;
+  const vehicle=h.vehicle?`${h.transport||""}: ${h.vehicle}`:"—";
+  html+=`<tr><td>${date}</td><td>${h.mode} ${h.product||""}</td><td>${route}</td><td>${vehicle}</td><td>${fmt(h.qty,2)} ${h.unit==="t"?"т":h.unit==="l"?"л":"кг"}</td><td>${fmt(h.density,3)}</td></tr>`;
  }
- html+="</table></div>";
- el.innerHTML=html;
+ html+="</table></div>";el.innerHTML=html;
 }
-function render(){renderTanks();renderHistory()}
+function render(){renderTanks();renderHistory();renderGroups()}
 function exportCSV(){
- const rows=[["Дата","Операция","Продукт","Откуда","Куда","Количество","Единица","Масса кг","Плотность кг/л","Температура C","Комментарий"]];
- for(const h of db.history){
-  rows.push([h.date,h.mode,h.product,h.from,h.to,h.qty,h.unit,h.kg,h.density,h.temp,h.comment||""]);
- }
+ const rows=[["Дата","Операция","Продукт","Откуда","Куда/Клиент","Количество","Единица","Масса кг","Плотность кг/л","Температура C","Вид транспорта","Номер транспорта","Комментарий"]];
+ for(const h of db.history)rows.push([h.date,h.mode,h.product,h.from,h.client||h.to,h.qty,h.unit,h.kg,h.density,h.temp,h.transport||"",h.vehicle||"",h.comment||""]);
  const csv="\uFEFF"+rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="Oil_Assistant_29_journal.csv";a.click();
- URL.revokeObjectURL(url);
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="Oil_Assistant_29_journal.csv";a.click();URL.revokeObjectURL(url);
 }
-function clearHistory(){
- if(!confirm("Удалить всю историю операций? Остатки резервуаров сохранятся."))return;
- db.history=[];saveDB();render();
-}
-document.querySelectorAll(".tab").forEach(btn=>{
- btn.addEventListener("click",()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById(btn.dataset.tab).classList.add("active");
- });
-});
+function clearHistory(){if(!confirm("Удалить всю историю операций? Остатки резервуаров сохранятся."))return;db.history=[];saveDB();render()}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");document.getElementById(btn.dataset.tab).classList.add("active");
+}));
 render();
 </script>
 </body>
